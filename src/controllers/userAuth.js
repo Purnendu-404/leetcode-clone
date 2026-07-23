@@ -11,7 +11,7 @@ const register = async (req, res) => {
 
         req.body.password = await bcrypt.hash(password, 10)
 
-        req.body.role = 'user'
+        req.body.role = 'user' // by default => "user"
         const user = await User.create(req.body)
 
         const token = jwt.sign({ _id: user._id, emailId: emailId, role:user.role }, process.env.JWT_KEY, { expiresIn: 60 * 60 })
@@ -19,8 +19,8 @@ const register = async (req, res) => {
 
         res.status(201).send("User Registered Successfully")
     } catch (err) {
-        console.error(err);
-        res.status(400).send(err.message);
+        // console.error(err);
+        res.status(400).send(err.message)
     }
 }
 
@@ -36,14 +36,16 @@ const login = async (req, res) => {
         if (!user) {
             throw new Error("Invalid Credentials")
         }
+
         const match = await bcrypt.compare(password,user.password)
 
         if(!match)
             throw new Error("Invalid Credentials")
 
-        const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60});
-            res.cookie('token',token,{maxAge: 60*60*1000})
-            res.status(200).send("Logged In Succeessfully")
+        const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60})
+
+        res.cookie('token',token,{maxAge: 60*60*1000})
+        res.status(200).send("Logged In Succeessfully")
     } catch(err){
         res.status(401).send(err.message)
     }   

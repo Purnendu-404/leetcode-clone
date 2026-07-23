@@ -1,14 +1,14 @@
 const express = require("express");
-const cookieParser = require("cookie-parser");
-const connect = require("./config/db");
+const cookieParser = require("cookie-parser")
+const connect = require("./config/db")
 const authRouter = require('./routes/userAuth')
 const redisClient = require('./config/redis')
 
-const app = express();
-require("dotenv").config();
+const app = express()
+require("dotenv").config()
 
-app.use(express.json());
-app.use(cookieParser());
+app.use(express.json())
+app.use(cookieParser())
 
 app.use('/users',authRouter) // Not app.post()
 

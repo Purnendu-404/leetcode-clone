@@ -10,7 +10,7 @@ function validate(data){
         throw new Error("Invalid Email")
 
     if(!validator.isStrongPassword(data.password))
-        throw new Error("Weak Password");
+        throw new Error("Weak Password")
 }
 
 module.exports = validate

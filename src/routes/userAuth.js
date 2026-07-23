@@ -14,7 +14,7 @@ authRouter.post("/login",login)
 authRouter.post("/logout",userMiddleware, logout)
 
 // Admin Regsiter
-authRouter.post("/admin/register", adminMiddleware, adminRegister)
+authRouter.post("/admin/register", adminMiddleware, adminRegister) // protected route
 // Admin chooses what should be the role...
 
 // // GetProfile
