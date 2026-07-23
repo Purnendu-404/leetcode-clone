@@ -2,6 +2,7 @@ const User = require('../models/user')
 const validate = require('../utils/validator')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken');
+const redisClient = require('../config/redis')
 
 const register = async (req, res) => {
     try {
@@ -9,13 +10,16 @@ const register = async (req, res) => {
         const { emailId, password } = req.body
 
         req.body.password = await bcrypt.hash(password, 10)
+
+        req.body.role = 'user'
         const user = await User.create(req.body)
 
-        const token = jwt.sign({ _id: user._id, emailId: emailId }, process.env.JWT_KEY, { expiresIn: 60 * 60 })
+        const token = jwt.sign({ _id: user._id, emailId: emailId, role:user.role }, process.env.JWT_KEY, { expiresIn: 60 * 60 })
         res.cookie("token", token, { maxAge: 60 * 60 * 1000, httpOnly: true })
 
         res.status(201).send("User Registered Successfully")
     } catch (err) {
+        console.error(err);
         res.status(400).send(err.message);
     }
 }
@@ -37,7 +41,7 @@ const login = async (req, res) => {
         if(!match)
             throw new Error("Invalid Credentials")
 
-        const token =  jwt.sign({_id:user._id , emailId:emailId},process.env.JWT_KEY,{expiresIn: 60*60});
+        const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60});
             res.cookie('token',token,{maxAge: 60*60*1000})
             res.status(200).send("Logged In Succeessfully")
     } catch(err){
@@ -45,12 +49,42 @@ const login = async (req, res) => {
     }   
 }
 
-// const logout = (res.req)=>{
-//     try{
+const logout = async (req,res)=>{
+    try{
+        const {token} = req.cookies
 
-//     }catch(err){
-//         res.status().send(err.message)
-//     }
-// }
+        if(!token) throw new Error("Invalid Token")
 
-module.exports = {register, login}
+        const payload = jwt.decode(token) 
+
+        await redisClient.set(`token:${token}`,'Blocked');
+        const ttl = payload.exp - Math.floor(Date.now() / 1000);
+        await redisClient.expire(`token:${token}`, ttl);
+       
+        res.clearCookie("token")
+        res.status(200).send("Logged Out Successfully");   
+
+    } catch(err){
+        res.status(503).send(err.message)
+    }
+}
+
+const adminRegister = async(req,res)=>{
+    try {
+        validate(req.body)
+        const { emailId, password } = req.body
+
+        req.body.password = await bcrypt.hash(password, 10)
+        // Admin handles the role
+        const user = await User.create(req.body)
+        const token = jwt.sign({ _id: user._id, emailId: emailId, role:user.role }, process.env.JWT_KEY, { expiresIn: 60 * 60 })
+        res.cookie("token", token, { maxAge: 60 * 60 * 1000, httpOnly: true })
+
+        res.status(201).send("User Registered Successfully")
+    } catch (err) {
+        console.error(err);
+        res.status(400).send(err.message);
+    }
+}
+
+module.exports = {register, login, logout, adminRegister}

@@ -1,15 +1,24 @@
 const express = require("express");
 const cookieParser = require("cookie-parser");
-require("dotenv").config();
 const connect = require("./config/db");
+const authRouter = require('./routes/userAuth')
+const redisClient = require('./config/redis')
+
 const app = express();
+require("dotenv").config();
 
 app.use(express.json());
 app.use(cookieParser());
 
+app.use('/users',authRouter) // Not app.post()
+
+// app.get('/',(req,res)=>{
+//     res.send("Hello...")
+// })
+
 async function init() {
     try {
-        await connect();
+        await Promise.all([connect(),redisClient.connect()])
         console.log("DB connected");
 
         app.listen(process.env.PORT, () => {

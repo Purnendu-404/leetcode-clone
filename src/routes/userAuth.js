@@ -1,5 +1,8 @@
 const express = require('express')
 const authRouter =  express.Router()
+const {login, register, logout, adminRegister} = require('../controllers/userAuth')
+const userMiddleware = require('../middleware/userMiddleware')
+const adminMiddleware =  require('../middleware/adminMiddleware')
 
 //Register
 authRouter.post("/register",register)
@@ -8,7 +11,12 @@ authRouter.post("/register",register)
 authRouter.post("/login",login)
 
 // LogOut
-authRouter.post("/logout",logout)
+authRouter.post("/logout",userMiddleware, logout)
 
-// GetProfile
-authRouter.post("/profile",profile)
+// Admin Regsiter
+authRouter.post("/admin/register", adminMiddleware, adminRegister)
+
+// // GetProfile
+// authRouter.post("/profile",profile)
+
+module.exports = authRouter
