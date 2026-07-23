@@ -45,11 +45,12 @@ const login = async (req, res) => {
     }   
 }
 
-const logout = (res.req)=>{
-    try{
+// const logout = (res.req)=>{
+//     try{
 
-    }catch(err){
-        res.status().send(err.message)
-    }
-}
+//     }catch(err){
+//         res.status().send(err.message)
+//     }
+// }
 
+module.exports = {register, login}
