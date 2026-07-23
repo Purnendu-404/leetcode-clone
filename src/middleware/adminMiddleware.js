@@ -18,10 +18,10 @@ const adminMiddleware = async (req,res,next)=>{
             throw new Error("Invalid token");
         }
 
-        const result = await User.findById(_id);
-
         if(payload.role!='admin')
             throw new Error("Invalid Token");
+
+        const result = await User.findById(_id);
 
         if(!result){
             throw new Error("User Doesn't Exist");

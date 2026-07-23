@@ -1,11 +1,11 @@
-const { createClient }  = require('redis')
+const { createClient } = require('redis')
 
 const redisClient = createClient({
     username: 'default',
-    password: 'vUU9ldEAMpjwDt87ZbXFj06eRtpdwo70',
+    password: process.env.REDIS_PASSWORD,
     socket: {
-        host: 'cadent-plate-cordial-31709.db.redis.io',
-        port: 12857
+        host: process.env.REDIS_HOST,
+        port: process.env.REDIS_PORT
     }
 })
 

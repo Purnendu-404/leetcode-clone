@@ -15,6 +15,7 @@ authRouter.post("/logout",userMiddleware, logout)
 
 // Admin Regsiter
 authRouter.post("/admin/register", adminMiddleware, adminRegister)
+// Admin chooses what should be the role...
 
 // // GetProfile
 // authRouter.post("/profile",profile)
