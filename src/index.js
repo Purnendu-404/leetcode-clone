@@ -20,12 +20,17 @@ app.use('/problems',problemRouter)
 
 async function init() {
     try {
-        await Promise.all([connect(),redisClient.connect()])
+        await Promise.all([
+            connect(),
+            redisClient.connect()
+        ])
+
         console.log("DB connected");
 
         app.listen(process.env.PORT, () => {
             console.log(`Listening on port ${process.env.PORT}`);
         });
+
     } catch (err) {
         console.error("Error:", err);
     }

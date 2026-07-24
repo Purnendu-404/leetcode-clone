@@ -83,6 +83,6 @@ const problemSchema = new Schema({
 })
 
 
-const Problem = mongoose.model('problem',problemSchema);
+const Problem = mongoose.model('problems',problemSchema);
 
 module.exports = Problem;

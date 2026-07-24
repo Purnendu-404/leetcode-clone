@@ -1,8 +1,9 @@
 const express = require('express')
 const problemRouter = express.Router()
 const adminMiddleware = require('../middleware/adminMiddleware')
+const createProblem = require('../controllers/userProblem')
 
-app.post("/create",adminMiddleware, createProblem)
+problemRouter.post("/create",adminMiddleware, createProblem)
 // More ops pending...
 
 module.exports = problemRouter
