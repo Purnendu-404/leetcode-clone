@@ -20,7 +20,6 @@ const createProblem = async (req, res) => {
             const testResult = await submitToken(resultToken)
 
             for (const test of testResult) {
-                console.log(test)
                 for (const test of testResult) {
                     if (test.status.id !== 3) {
                         return res.status(400).json(test);
@@ -105,7 +104,7 @@ const getProblemById = async (req, res) => {
         if (!id)
             return res.status(400).send("ID is Missing");
 
-        const getProblem = await Problem.findById(id);
+        const getProblem = await Problem.findById(id).select('_id title description difficulty tags visibleTestCases startCode referenceSolution')
         if (!getProblem)
             return res.status(404).send("Problem is Missing");
 
@@ -123,7 +122,7 @@ const getAllProblems = async (req, res) => {
 
     const skip = (page - 1) * limit;
 
-    const problems = await Problem.find().skip(skip).limit(limit);
+    const problems = await Problem.find().select('_id title difficulty tags').skip(skip).limit(limit);
 
     res.status(200).send(problems);
   } catch (err) {

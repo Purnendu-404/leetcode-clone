@@ -4,6 +4,7 @@ const connect = require("./config/db")
 const authRouter = require('./routes/userAuth')
 const redisClient = require('./config/redis');
 const problemRouter = require("./routes/problemCreator");
+const submitRouter = require("./routes/submit");
 
 const app = express()
 require("dotenv").config()
@@ -13,10 +14,7 @@ app.use(cookieParser())
 
 app.use('/users',authRouter) // Not app.post()
 app.use('/problems',problemRouter)
-
-// app.get('/',(req,res)=>{
-//     res.send("Hello...")
-// })
+app.use('/problems', submitRouter)
 
 async function init() {
     try {

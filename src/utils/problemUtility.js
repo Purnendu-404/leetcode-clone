@@ -61,10 +61,6 @@ const submitToken = async (tokens) => {
       throw err;
     }
   }
-};
+}
 
-module.exports = {
-  getLangId,
-  submitBatch,
-  submitToken
-};
+module.exports = { getLangId, submitBatch, submitToken};
