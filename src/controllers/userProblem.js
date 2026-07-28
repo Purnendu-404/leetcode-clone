@@ -116,18 +116,32 @@ const getProblemById = async (req, res) => {
 }
 
 const getAllProblems = async (req, res) => {
-  try {
-    const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 10;
+    try {
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
 
-    const skip = (page - 1) * limit;
+        const skip = (page - 1) * limit;
 
-    const problems = await Problem.find().select('_id title difficulty tags').skip(skip).limit(limit);
+        const problems = await Problem.find().select('_id title difficulty tags').skip(skip).limit(limit);
 
-    res.status(200).send(problems);
-  } catch (err) {
-    res.status(500).send("Error: " + err.message);
-  }
+        res.status(200).send(problems);
+    } catch (err) {
+        res.status(500).send("Error: " + err.message);
+    }
 }
 
-module.exports = { createProblem, updateProblem, deleteProblem, getProblemById, getAllProblems }
+const getSolvedProblems = async (req, res) => {
+    try {
+        const userId = req.result._id;
+        const user = await User.findById(userId).populate({
+            path: "problemSolved",
+            select: "_id title difficulty tags"
+        });
+        res.status(200).send(user.problemSolved);
+    }
+    catch (err) {
+        res.status(500).send("Server Error");
+    }
+}
+
+module.exports = { createProblem, updateProblem, deleteProblem, getProblemById, getAllProblems,getSolvedProblems }

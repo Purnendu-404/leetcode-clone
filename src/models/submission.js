@@ -4,12 +4,12 @@ const Schema = mongoose.Schema;
 const submissionSchema = new Schema({
   userId: {
     type: Schema.Types.ObjectId,
-    ref: 'User',
+    ref: 'users',
     required: true
   },
   problemId: {
     type: Schema.Types.ObjectId,
-    ref: 'Problem',
+    ref: 'problems',
     required: true
   },
   code: {
@@ -19,7 +19,7 @@ const submissionSchema = new Schema({
   language: {
     type: String,
     required: true,
-    enum: ['javascript', 'cpp', 'java']
+    enum: ['javascript', 'c++', 'java']
   },
   status: {
     type: String,

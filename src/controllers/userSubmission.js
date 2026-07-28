@@ -76,4 +76,38 @@ const submitCode = async (req, res) => {
     }
 }
 
-module.exports = submitCode
+const runCode = async (req, res) => {
+    try {
+        const userId = req.result._id
+        const problemId = req.params.id
+
+        const { language, code } = req.body
+
+        if (!userId || !code || !problemId || !language)
+            return res.status(400).send("Some field missing")
+
+        const problem = await Problem.findById(problemId)
+
+        const languageId = getLangId(language)
+
+        const submission = problem.visibleTestCases.map((testcase) => ({
+            source_code: completeCode,
+            language_id: languageId,
+            stdin: testcase.input,
+            expected_output: testcase.output
+        }))
+
+        const submitResult = await submitBatch(submission)
+
+        const resultToken = submitResult.map(value => value.token)
+
+        const testResult = await submitToken(resultToken)
+
+        res.status(201).send(testResult);
+
+    } catch (err) {
+        res.status(500).send("Internal Server Error")
+    }
+}
+
+module.exports = { submitCode, runCode }

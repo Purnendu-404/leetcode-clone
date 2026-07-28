@@ -14,7 +14,7 @@ app.use(cookieParser())
 
 app.use('/users',authRouter) // Not app.post()
 app.use('/problems',problemRouter)
-app.use('/problems', submitRouter)
+app.use('/submissions', submitRouter)
 
 async function init() {
     try {
