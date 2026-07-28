@@ -110,7 +110,6 @@ const getProfile = async (req,res)=>{
         if(!user) {
             throw new Error("No user found")
         }
-
         res.status(200).json(user)
 
     } catch(err){
