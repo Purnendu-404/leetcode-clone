@@ -2,7 +2,8 @@ const User = require('../models/user')
 const validate = require('../utils/validator')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken');
-const redisClient = require('../config/redis')
+const redisClient = require('../config/redis');
+const Submission = require('../models/submission');
 
 const register = async (req, res) => {
     try {
@@ -89,4 +90,32 @@ const adminRegister = async(req,res)=>{
     }
 }
 
-module.exports = {register, login, logout, adminRegister}
+const deleteUser = async (req,res)=>{
+    try{
+        const userId = req.result._id
+        await User.findByIdAndDelete(userId)
+        await Submission.deleteMany({userId})
+        res.status(200).send("Deleted Successfully")
+    }catch(err){
+        res.status(500).send(err.message)
+    }
+}
+
+const getProfile = async (req,res)=>{
+    try{
+        const userId = req.result._id
+
+        const user = await User.findById(userId)
+
+        if(!user) {
+            throw new Error("No user found")
+        }
+
+        res.status(200).json(user)
+
+    } catch(err){
+        res.status(500).send(err.message)
+    }
+}
+
+module.exports = {register, login, logout, adminRegister, deleteUser, getProfile}

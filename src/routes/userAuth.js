@@ -1,6 +1,6 @@
 const express = require('express')
 const authRouter =  express.Router()
-const {login, register, logout, adminRegister} = require('../controllers/userAuth')
+const {login, register, logout, adminRegister, deleteUser, getProfile} = require('../controllers/userAuth')
 const userMiddleware = require('../middleware/userMiddleware')
 const adminMiddleware =  require('../middleware/adminMiddleware')
 
@@ -17,7 +17,10 @@ authRouter.post("/logout",userMiddleware, logout)
 authRouter.post("/admin/register", adminMiddleware, adminRegister) // protected route
 // Admin chooses what should be the role...
 
-// // GetProfile
-// authRouter.post("/profile",profile)
+// GetProfile
+authRouter.get("/profile", userMiddleware, getProfile)
+
+// Delete Profile
+authRouter.delete("/delete", userMiddleware, deleteUser)
 
 module.exports = authRouter

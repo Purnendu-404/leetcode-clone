@@ -9,7 +9,7 @@ const submitCode = async (req, res) => {
 
         const { code, language } = req.body
 
-        if (!userId || !code || !problemId || !langauage)
+        if (!userId || !code || !problemId || !language)
             return res.status(400).send("Some field missing");
 
         const problem = await Problem.findById(problemId)
@@ -25,7 +25,7 @@ const submitCode = async (req, res) => {
 
         const languageId = getLangId(language)
         const submission = problem.hiddenTestCases.map((testcase) => ({
-            source_code: completeCode,
+            source_code: code,
             language_id: languageId,
             stdin: testcase.input,
             expected_output: testcase.output
@@ -68,11 +68,16 @@ const submitCode = async (req, res) => {
 
         await submittedResult.save();
 
+        if (!req.result.problemSolved.includes(problemId)) {
+            req.result.problemSolved.push(problemId);
+            await req.result.save();
+        }
+
         res.status(200).send(submittedResult)
 
 
     } catch (err) {
-        res.status(500).send("Internal Server Error " + err);
+        res.status(500).send(err.message);
     }
 }
 
@@ -91,7 +96,7 @@ const runCode = async (req, res) => {
         const languageId = getLangId(language)
 
         const submission = problem.visibleTestCases.map((testcase) => ({
-            source_code: completeCode,
+            source_code: code,
             language_id: languageId,
             stdin: testcase.input,
             expected_output: testcase.output
@@ -106,7 +111,7 @@ const runCode = async (req, res) => {
         res.status(201).send(testResult);
 
     } catch (err) {
-        res.status(500).send("Internal Server Error")
+        res.status(500).send(err.message)
     }
 }
 
