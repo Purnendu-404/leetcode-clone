@@ -21,7 +21,10 @@ const register = async (req, res) => {
         res.status(201).send("User Registered Successfully")
     } catch (err) {
         // console.error(err);
-        res.status(400).send(err.message)
+        res.status(400).json({
+        user:reply,
+        message:"Registered Successfully"
+    })
     }
 }
 
@@ -46,7 +49,10 @@ const login = async (req, res) => {
         const token =  jwt.sign({_id:user._id , emailId:emailId, role:user.role},process.env.JWT_KEY,{expiresIn: 60*60})
 
         res.cookie('token',token,{maxAge: 60*60*1000})
-        res.status(200).send("Logged In Succeessfully")
+        res.status(200).json({
+        user:reply,
+        message:"Logged in Successfully"
+    })
     } catch(err){
         res.status(401).send(err.message)
     }   
