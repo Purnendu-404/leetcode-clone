@@ -1,6 +1,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useDispatch, useSelector } from "react-redux";
+import { registerUser } from "../../authSlicer";
+import { useEffect } from "react";
+import { useNavigate, NavLink } from "react-router";
 
 const signupSchema = z.object({
   firstName: z.string().min(3, {
@@ -15,6 +19,9 @@ const signupSchema = z.object({
 });
 
 function Signup() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { isAuthenticated, loading } = useSelector((state) => state.auth);
   const {
     register,
     handleSubmit,
@@ -24,8 +31,14 @@ function Signup() {
   });
 
   const onSubmit = (data) => {
-    console.log(data);
+    dispatch(registerUser(data));
   };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/");
+    }
+  }, [isAuthenticated, navigate]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
@@ -43,7 +56,7 @@ function Signup() {
                 id="firstName"
                 type="text"
                 placeholder="John"
-                className={`input ${errors.firstName ? "input-error" : ""}`}
+                className={`input w-full ${errors.firstName ? "input-error" : ""}`}
                 {...register("firstName")}
               />
 
@@ -61,7 +74,7 @@ function Signup() {
                 id="emailId"
                 type="email"
                 placeholder="john@example.com"
-                className={`input ${errors.emailId ? "input-error" : ""}`}
+                className={`input w-full ${errors.emailId ? "input-error" : ""}`}
                 {...register("emailId")}
               />
 
@@ -79,7 +92,7 @@ function Signup() {
                 id="password"
                 type="password"
                 placeholder="••••••••"
-                className={`input ${errors.password ? "input-error" : ""}`}
+                className={`input w-full ${errors.password ? "input-error" : ""}`}
                 {...register("password")}
               />
 
@@ -89,11 +102,21 @@ function Signup() {
             </fieldset>
 
             <div className="mt-6">
-              <button type="submit" className="btn btn-primary w-full">
-                Sign Up
+              <button
+                type="submit"
+                className={`btn btn-primary w-full ${loading ? "loading" : ""}`}
+                disabled={loading}
+              >
+                {loading ? "Signing Up..." : "Sign Up"}
               </button>
             </div>
           </form>
+          <div>
+            Already have an account?{" "}
+            <NavLink to="/login" className="link link-primary">
+              Login
+            </NavLink>
+          </div>
         </div>
       </div>
     </div>

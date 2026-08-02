@@ -1,6 +1,10 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { NavLink, useNavigate } from "react-router";
+import { useDispatch, useSelector } from "react-redux";
+import { loginUser } from "../../authSlicer";
+import { useEffect } from "react";
 
 const LoginSchema = z.object({
   emailId: z.string().email({
@@ -12,6 +16,9 @@ const LoginSchema = z.object({
 });
 
 function Login() {
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const {isAuthenticated} = useSelector(state=>state.auth)
   const {
     register,
     handleSubmit,
@@ -20,8 +27,14 @@ function Login() {
     resolver: zodResolver(LoginSchema),
   });
 
+  useEffect(()=>{
+    if(isAuthenticated){
+      navigate('/');
+    }
+  },[navigate, isAuthenticated])
+
   const onSubmit = (data) => {
-    console.log(data);
+    dispatch(loginUser(data))
   };
 
   return (
@@ -41,7 +54,7 @@ function Login() {
                 id="emailId"
                 type="email"
                 placeholder="john@example.com"
-                className={`input ${errors.emailId ? "input-error" : ""}`}
+                className={`input w-full ${errors.emailId ? "input-error" : ""}`}
                 {...register("emailId")}
               />
 
@@ -59,7 +72,7 @@ function Login() {
                 id="password"
                 type="password"
                 placeholder="••••••••"
-                className={`input ${errors.password ? "input-error" : ""}`}
+                className={`input w-full ${errors.password ? "input-error" : ""}`}
                 {...register("password")}
               />
 
@@ -74,6 +87,10 @@ function Login() {
               </button>
             </div>
           </form>
+          <div>
+            Don't have an account?{' '}
+            <NavLink to="/signup" className="link link-primary">Sign Up</NavLink>
+          </div>
         </div>
       </div>
     </div>
