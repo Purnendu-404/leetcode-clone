@@ -6,6 +6,8 @@ import { useSelector, useDispatch } from "react-redux";
 import { checkAuth } from "../authSlicer";
 import { useEffect } from "react";
 import AdminPanel from "./pages/AdminPanel";
+import CodeEditor from "./pages/CodeEditor";
+
 
 function App() {
   const dispatch = useDispatch();
@@ -48,6 +50,7 @@ function App() {
             )
           }
         />
+        <Route path="/code" element={<CodeEditor />}></Route>
       </Routes>
     </>
   );

@@ -3,8 +3,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDispatch, useSelector } from "react-redux";
 import { registerUser } from "../../authSlicer";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, NavLink } from "react-router";
+import { Eye, EyeClosed } from "lucide-react";
 
 const signupSchema = z.object({
   firstName: z.string().min(3, {
@@ -21,6 +22,7 @@ const signupSchema = z.object({
 function Signup() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
   const { isAuthenticated, loading } = useSelector((state) => state.auth);
   const {
     register,
@@ -88,13 +90,28 @@ function Signup() {
                 Password
               </label>
 
-              <input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                className={`input w-full ${errors.password ? "input-error" : ""}`}
-                {...register("password")}
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  // Added pr-10 (padding-right) to make space for the button
+                  className={`input input-bordered w-full pr-10 ${errors.password ? "input-error" : ""}`}
+                  {...register("password")}
+                />
+
+                <button
+                  type="button"
+                  className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-500 hover:text-gray-700" // Added transform for better centering, styling
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"} // Accessibility
+                >
+                  {showPassword ? (
+                    <Eye />
+                  ) : (
+                    <EyeClosed />
+                  )}
+                </button>
+              </div>
 
               {errors.password && (
                 <p className="text-error text-sm">{errors.password.message}</p>
