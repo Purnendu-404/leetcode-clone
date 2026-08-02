@@ -105,11 +105,7 @@ function Signup() {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"} // Accessibility
                 >
-                  {showPassword ? (
-                    <Eye />
-                  ) : (
-                    <EyeClosed />
-                  )}
+                  {showPassword ? <Eye /> : <EyeClosed />}
                 </button>
               </div>
 
