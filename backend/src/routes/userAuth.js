@@ -1,6 +1,6 @@
 const express = require('express')
 const authRouter =  express.Router()
-const {login, register, logout, adminRegister, deleteUser, getProfile} = require('../controllers/userAuth')
+const {login, register, logout, adminRegister, deleteUser, getProfile, checkAuth} = require('../controllers/userAuth')
 const userMiddleware = require('../middleware/userMiddleware')
 const adminMiddleware =  require('../middleware/adminMiddleware')
 
@@ -22,5 +22,8 @@ authRouter.get("/profile", userMiddleware, getProfile)
 
 // Delete Profile
 authRouter.delete("/delete", userMiddleware, deleteUser)
+
+// Check Auth
+authRouter.get("/check", userMiddleware, checkAuth)
 
 module.exports = authRouter

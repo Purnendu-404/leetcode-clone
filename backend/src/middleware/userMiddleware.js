@@ -6,12 +6,12 @@ const userMiddleware = async (req, res, next) => {
     try {
         const { token } = req.cookies;
         if (!token)
-            throw new Error("Token is not persent")
+            throw new Error("Token is not present")
 
         const payload = jwt.verify(token, process.env.JWT_KEY)
 
         const { _id } = payload
-        if (!_id) 
+        if (!_id)
             throw new Error("Invalid token")
 
         const result = await User.findById(_id)
@@ -26,9 +26,10 @@ const userMiddleware = async (req, res, next) => {
         req.result = result
 
         next()
-    }
-    catch (err) {
-        res.status(401).send("Error: " + err.message)
+    } catch (err) {
+        return res.status(401).json({
+            message: err.message,
+        });
     }
 
 }
