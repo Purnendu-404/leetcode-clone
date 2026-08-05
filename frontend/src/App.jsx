@@ -1,59 +1,48 @@
-import { Routes, Route, Navigate } from "react-router";
-import Home from "./pages/Home";
-import Signup from "./pages/Signup";
+import {Routes, Route ,Navigate} from "react-router";
 import Login from "./pages/Login";
-import { useSelector, useDispatch } from "react-redux";
-import { checkAuth } from "../authSlicer";
+import Signup from "./pages/Signup";
+import Home from "./pages/Home"
+import { useDispatch, useSelector } from 'react-redux';
+import { checkAuth } from "./store/authSlice"
 import { useEffect } from "react";
-import AdminPanel from "./pages/AdminPanel";
-import CodeEditor from "./pages/CodeEditor";
+import AdminPanel from "./components/AdminCreate";
+import ProblemPage from "./pages/ProblemPage"
+import Admin from "./pages/Admin";
+import AdminDelete from "./components/AdminDelete"
+import UpdateProblem from "./components/UpdateProblem";
+import UpdateProblemList from "./components/UpdateList";
 
-
-function App() {
+function App(){
+  
   const dispatch = useDispatch();
-  const { isAuthenticated, loading, user } = useSelector((state) => state.auth);
+  const {isAuthenticated,user,loading} = useSelector((state)=>state.auth);
 
+  // check initial authentication
   useEffect(() => {
     dispatch(checkAuth());
   }, [dispatch]);
-
+  
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <span className="loading loading-spinner loading-lg"></span>
-      </div>
-    );
+    return <div className="min-h-screen flex items-center justify-center">
+      <span className="loading loading-spinner loading-lg"></span>
+    </div>;
   }
 
-  return (
-    <>
-      <Routes>
-        <Route
-          path="/"
-          element={isAuthenticated ? <Home /> : <Navigate to="/signup" />}
-        ></Route>
-        <Route
-          path="/login"
-          element={isAuthenticated ? <Navigate to="/" /> : <Login />}
-        ></Route>
-        <Route
-          path="/signup"
-          element={isAuthenticated ? <Navigate to="/" /> : <Signup />}
-        ></Route>
-        <Route
-          path="/admin"
-          element={
-            isAuthenticated && user?.role === "admin" ? (
-              <AdminPanel />
-            ) : (
-              <Navigate to="/" />
-            )
-          }
-        />
-        <Route path="/code" element={<CodeEditor />}></Route>
-      </Routes>
-    </>
-  );
+  return(
+  <>
+    <Routes>
+      <Route path="/" element={isAuthenticated ?<Home></Home>:<Navigate to="/signup" />}></Route>
+      <Route path="/login" element={isAuthenticated?<Navigate to="/" />:<Login></Login>}></Route>
+      <Route path="/signup" element={isAuthenticated?<Navigate to="/" />:<Signup></Signup>}></Route>
+      <Route path="/admin" element={isAuthenticated && user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
+      <Route path="/admin/create" element={isAuthenticated && user?.role === 'admin' ? <AdminPanel /> : <Navigate to="/" />} />
+      <Route path="/admin/delete" element={isAuthenticated && user?.role === 'admin' ? <AdminDelete /> : <Navigate to="/" />} />
+      <Route path="/admin/update" element={isAuthenticated && user?.role === 'admin' ? <UpdateProblemList /> : <Navigate to="/" />} />
+      <Route path="/admin/update/:id" element={isAuthenticated && user?.role === 'admin' ? <UpdateProblem /> : <Navigate to="/" />} />
+      <Route path="/problems/:problemId" element={<ProblemPage/>}></Route>
+    </Routes>
+  </>
+  )
 }
 
 export default App;

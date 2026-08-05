@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useDispatch, useSelector } from "react-redux";
-import { registerUser } from "../../authSlicer";
+import { registerUser } from "../store/authSlice";
 import { useEffect, useState } from "react";
 import { useNavigate, NavLink } from "react-router";
 import { Eye, EyeClosed } from "lucide-react";

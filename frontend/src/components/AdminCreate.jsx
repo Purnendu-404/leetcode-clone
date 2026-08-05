@@ -88,7 +88,7 @@ function AdminPanel() {
 
   const onSubmit = async (data) => {
     try {
-      await axiosClient.post("/problem/create", data);
+      await axiosClient.post("/problems/create", data);
       alert("Problem created successfully!");
       navigate("/");
     } catch (error) {

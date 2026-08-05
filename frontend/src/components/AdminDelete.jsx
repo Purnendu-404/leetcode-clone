@@ -10,7 +10,7 @@ const AdminDelete = () => {
     const fetchProblems = async () => {
       try {
         setLoading(true);
-        const { data } = await axiosClient.get("/problem/getAllProblem");
+        const { data } = await axiosClient.get("/problems/");
         setProblems(data);
       } catch (err) {
         setError("Failed to fetch problems");
@@ -27,7 +27,7 @@ const AdminDelete = () => {
       return;
 
     try {
-      await axiosClient.delete(`/problem/delete/${id}`);
+      await axiosClient.delete(`/problems/delete/${id}`);
       setProblems(problems.filter((problem) => problem._id !== id));
     } catch (err) {
       setError("Failed to delete problem");

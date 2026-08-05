@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
-import authReducer from "../../authSlicer"
+import authReducer from "./authSlice"
 
 export default configureStore({
   reducer: {

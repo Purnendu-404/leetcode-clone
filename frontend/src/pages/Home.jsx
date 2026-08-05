@@ -2,7 +2,7 @@ import { NavLink } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
-import { logoutUser } from "../../authSlicer";
+import { logoutUser } from "../store/authSlice";
 import axiosClient from "../utils/axiosClient";
 
 const Home = () => {
@@ -54,6 +54,8 @@ const Home = () => {
     return difficultyMatch && tagMatch && statusMatch;
   });
 
+  console.log(user)
+
   return (
     <div>
       <nav className="navbar bg-base-100 border-b border-base-300 px-6">
@@ -87,6 +89,12 @@ const Home = () => {
               <li>
                 <NavLink to="/profile">Profile</NavLink>
               </li>
+
+              {user.role == "admin" && (
+                <li>
+                  <NavLink to="/admin">Admin</NavLink>
+                </li>
+              )}
 
               <li>
                 <button onClick={handleLogout}>Logout</button>
@@ -143,7 +151,7 @@ const Home = () => {
                 <div className="flex items-center justify-between">
                   <h2 className="card-title">
                     <NavLink
-                      to={`/problem/${problem._id}`}
+                      to={`/problems/${problem._id}`}
                       className="hover:text-primary"
                     >
                       {problem.title}
