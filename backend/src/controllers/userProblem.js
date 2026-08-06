@@ -63,14 +63,11 @@ const updateProblem = async (req, res) => {
 
             const testResult = await submitToken(resultToken)
 
-            for (const test of testResult) {
-                console.log(test)
                 for (const test of testResult) {
                     if (test.status.id !== 3) {
                         return res.status(400).json(test);
                     }
                 }
-            }
         }
 
         const newProblem = await Problem.findByIdAndUpdate(id, { ...req.body }, { runValidators: true, new: true })
@@ -161,4 +158,18 @@ const submittedProblems = async (req, res) => {
     }
 }
 
-module.exports = { createProblem, updateProblem, deleteProblem, getProblemById, getAllProblems, getSolvedProblems, submittedProblems }
+const getProblemForAdmin = async (req, res) => {
+    const { id } = req.params;
+
+    const problem = await Problem.findById(id);
+
+    if (!problem) {
+        return res.status(404).json({
+            message: "Problem not found"
+        });
+    }
+
+    res.json(problem);
+};
+
+module.exports = { getProblemForAdmin, createProblem, updateProblem, deleteProblem, getProblemById, getAllProblems, getSolvedProblems, submittedProblems }
