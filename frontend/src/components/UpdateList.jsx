@@ -12,7 +12,7 @@ function UpdateProblemList() {
     const fetchProblems = async () => {
       try {
         // Adjust this endpoint to match your actual "get all problems" route
-        const response = await axiosClient.get("/problems/getAllProblem");
+        const response = await axiosClient.get("/problems/");
         setProblems(response.data);
       } catch (err) {
         setError(err.response?.data?.message || err.message);

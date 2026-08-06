@@ -94,7 +94,7 @@ function UpdateProblem() {
   useEffect(() => {
     const fetchProblem = async () => {
       try {
-        const response = await axiosClient.get(`/problems/problemById/${id}`);
+        const response = await axiosClient.get(`/problems/${id}`);
         reset(response.data);
       } catch (error) {
         alert(`Error: ${error.response?.data?.message || error.message}`);
