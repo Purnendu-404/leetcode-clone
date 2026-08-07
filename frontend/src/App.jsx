@@ -5,11 +5,11 @@ import Home from "./pages/Home"
 import { useDispatch, useSelector } from 'react-redux';
 import { checkAuth } from "./store/authSlice"
 import { useEffect } from "react";
-import AdminPanel from "./components/AdminCreate";
+import AdminCreate from "./components/AdminCreate";
 import ProblemPage from "./pages/ProblemPage"
 import Admin from "./pages/Admin";
 import AdminDelete from "./components/AdminDelete"
-import UpdateProblem from "./components/UpdateProblem";
+import AdminUpdate from "./components/AdminUpdate";
 import UpdateProblemList from "./components/UpdateList";
 
 function App(){
@@ -35,10 +35,10 @@ function App(){
       <Route path="/login" element={isAuthenticated?<Navigate to="/" />:<Login></Login>}></Route>
       <Route path="/signup" element={isAuthenticated?<Navigate to="/" />:<Signup></Signup>}></Route>
       <Route path="/admin" element={isAuthenticated && user?.role === 'admin' ? <Admin /> : <Navigate to="/" />} />
-      <Route path="/admin/create" element={isAuthenticated && user?.role === 'admin' ? <AdminPanel /> : <Navigate to="/" />} />
+      <Route path="/admin/create" element={isAuthenticated && user?.role === 'admin' ? <AdminCreate /> : <Navigate to="/" />} />
       <Route path="/admin/delete" element={isAuthenticated && user?.role === 'admin' ? <AdminDelete /> : <Navigate to="/" />} />
       <Route path="/admin/update" element={isAuthenticated && user?.role === 'admin' ? <UpdateProblemList /> : <Navigate to="/" />} />
-      <Route path="/admin/update/:id" element={isAuthenticated && user?.role === 'admin' ? <UpdateProblem /> : <Navigate to="/" />} />
+      <Route path="/admin/update/:id" element={isAuthenticated && user?.role === 'admin' ? <AdminUpdate /> : <Navigate to="/" />} />
       <Route path="/problems/:problemId" element={<ProblemPage/>}></Route>
     </Routes>
   </>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -45,26 +46,89 @@ const problemSchema = z.object({
     .length(3, "All three languages required"),
 });
 
-function AdminPanel() {
+const DIFFICULTY_STYLES = {
+  easy: "bg-emerald-500/10 text-emerald-600 border-emerald-500/30",
+  medium: "bg-amber-500/10 text-amber-600 border-amber-500/30",
+  hard: "bg-rose-500/10 text-rose-600 border-rose-500/30",
+};
+
+const TAG_LABELS = {
+  array: "Array",
+  linkedList: "Linked List",
+  graph: "Graph",
+  dp: "Dynamic Programming",
+};
+
+const LANGUAGES = ["C++", "Java", "JavaScript"];
+
+const SECTIONS = [
+  { id: "basics", label: "Basic Info" },
+  { id: "tests", label: "Test Cases" },
+  { id: "code", label: "Code Templates" },
+];
+
+function SectionCard({ id, title, description, badge, children }) {
+  return (
+    <section
+      id={id}
+      className="scroll-mt-24 rounded-xl border border-base-300 bg-base-100 shadow-sm"
+    >
+      <div className="flex items-start justify-between gap-4 border-b border-base-200 px-6 py-4">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+          {description && (
+            <p className="mt-0.5 text-sm text-base-content/60">{description}</p>
+          )}
+        </div>
+        {badge}
+      </div>
+      <div className="p-6">{children}</div>
+    </section>
+  );
+}
+
+function FieldError({ message }) {
+  if (!message) return null;
+  return (
+    <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-600">
+      <svg viewBox="0 0 16 16" fill="currentColor" className="h-3.5 w-3.5 shrink-0">
+        <path
+          fillRule="evenodd"
+          d="M8 1a7 7 0 100 14A7 7 0 008 1zm.75 4a.75.75 0 00-1.5 0v3.5a.75.75 0 001.5 0V5zm-.75 6.5a.875.875 0 100 1.75.875.875 0 000-1.75z"
+          clipRule="evenodd"
+        />
+      </svg>
+      {message}
+    </p>
+  );
+}
+
+function CountPill({ count, label }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-base-300 bg-base-200/60 px-2.5 py-1 text-xs font-medium text-base-content/70">
+      <span className="tabular-nums">{count}</span>
+      {label}
+    </span>
+  );
+}
+
+function AdminCreate() {
   const navigate = useNavigate();
+  const [activeLang, setActiveLang] = useState(0);
+
   const {
     register,
     control,
     handleSubmit,
-    formState: { errors },
+    watch,
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(problemSchema),
     defaultValues: {
-      startCode: [
-        { language: "C++", initialCode: "" },
-        { language: "Java", initialCode: "" },
-        { language: "JavaScript", initialCode: "" },
-      ],
-      referenceSolution: [
-        { language: "C++", completeCode: "" },
-        { language: "Java", completeCode: "" },
-        { language: "JavaScript", completeCode: "" },
-      ],
+      difficulty: "easy",
+      tags: "array",
+      startCode: LANGUAGES.map((language) => ({ language, initialCode: "" })),
+      referenceSolution: LANGUAGES.map((language) => ({ language, completeCode: "" })),
     },
   });
 
@@ -72,19 +136,22 @@ function AdminPanel() {
     fields: visibleFields,
     append: appendVisible,
     remove: removeVisible,
-  } = useFieldArray({
-    control,
-    name: "visibleTestCases",
-  });
+  } = useFieldArray({ control, name: "visibleTestCases" });
 
   const {
     fields: hiddenFields,
     append: appendHidden,
     remove: removeHidden,
-  } = useFieldArray({
-    control,
-    name: "hiddenTestCases",
-  });
+  } = useFieldArray({ control, name: "hiddenTestCases" });
+
+  const difficulty = watch("difficulty");
+  const tag = watch("tags");
+
+  const sectionHasError = {
+    basics: Boolean(errors.title || errors.description || errors.difficulty || errors.tags),
+    tests: Boolean(errors.visibleTestCases || errors.hiddenTestCases),
+    code: Boolean(errors.startCode || errors.referenceSolution),
+  };
 
   const onSubmit = async (data) => {
     try {
@@ -97,213 +164,373 @@ function AdminPanel() {
   };
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">Create New Problem</h1>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Basic Information */}
-        <div className="card bg-base-100 shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
-          <div className="space-y-4">
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text">Title</span>
-              </label>
-              <input
-                {...register("title")}
-                className={`input input-bordered ${errors.title && "input-error"}`}
-              />
-              {errors.title && (
-                <span className="text-error">{errors.title.message}</span>
-              )}
-            </div>
-
-            <div className="form-control">
-              <label className="label">
-                <span className="label-text">Description</span>
-              </label>
-              <textarea
-                {...register("description")}
-                className={`textarea textarea-bordered h-32 ${errors.description && "textarea-error"}`}
-              />
-              {errors.description && (
-                <span className="text-error">{errors.description.message}</span>
-              )}
-            </div>
-
-            <div className="flex gap-4">
-              <div className="form-control w-1/2">
-                <label className="label">
-                  <span className="label-text">Difficulty</span>
-                </label>
-                <select
-                  {...register("difficulty")}
-                  className={`select select-bordered ${errors.difficulty && "select-error"}`}
-                >
-                  <option value="easy">Easy</option>
-                  <option value="medium">Medium</option>
-                  <option value="hard">Hard</option>
-                </select>
-              </div>
-
-              <div className="form-control w-1/2">
-                <label className="label">
-                  <span className="label-text">Tag</span>
-                </label>
-                <select
-                  {...register("tags")}
-                  className={`select select-bordered ${errors.tags && "select-error"}`}
-                >
-                  <option value="array">Array</option>
-                  <option value="linkedList">Linked List</option>
-                  <option value="graph">Graph</option>
-                  <option value="dp">DP</option>
-                </select>
-              </div>
-            </div>
+    <div className="min-h-screen bg-base-200/40">
+      {/* Header */}
+      <div className="sticky top-0 z-20 border-b border-base-300 bg-base-100/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Create Problem</h1>
+            <p className="text-sm text-base-content/60">
+              Define the statement, test cases, and reference code for a new challenge.
+            </p>
+          </div>
+          <div className="hidden items-center gap-2 sm:flex">
+            <span
+              className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize ${DIFFICULTY_STYLES[difficulty] || ""}`}
+            >
+              {difficulty}
+            </span>
+            <span className="rounded-full border border-base-300 bg-base-200/60 px-3 py-1 text-xs font-medium text-base-content/70">
+              {TAG_LABELS[tag]}
+            </span>
           </div>
         </div>
+      </div>
 
-        {/* Test Cases */}
-        <div className="card bg-base-100 shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Test Cases</h2>
-
-          {/* Visible Test Cases */}
-          <div className="space-y-4 mb-6">
-            <div className="flex justify-between items-center">
-              <h3 className="font-medium">Visible Test Cases</h3>
-              <button
-                type="button"
-                onClick={() =>
-                  appendVisible({ input: "", output: "", explanation: "" })
-                }
-                className="btn btn-sm btn-primary"
+      <form
+        id="create-problem-form"
+        onSubmit={handleSubmit(onSubmit)}
+        className="mx-auto max-w-6xl gap-8 px-6 py-8 lg:flex"
+      >
+        {/* Sidebar nav */}
+        <aside className="mb-8 h-max lg:sticky lg:top-24 lg:mb-0 lg:w-56 lg:shrink-0">
+          <nav className="flex gap-2 overflow-x-auto lg:flex-col lg:overflow-visible">
+            {SECTIONS.map((s) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                className={`flex shrink-0 items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-base-300/50 ${
+                  sectionHasError[s.id] ? "text-rose-600" : "text-base-content/70"
+                }`}
               >
-                Add Visible Case
-              </button>
-            </div>
+                {s.label}
+                {sectionHasError[s.id] && (
+                  <span className="ml-2 h-1.5 w-1.5 rounded-full bg-rose-500" />
+                )}
+              </a>
+            ))}
+          </nav>
+        </aside>
 
-            {visibleFields.map((field, index) => (
-              <div key={field.id} className="border p-4 rounded-lg space-y-2">
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => removeVisible(index)}
-                    className="btn btn-xs btn-error"
-                  >
-                    Remove
-                  </button>
-                </div>
-
+        {/* Main content */}
+        <div className="flex-1 space-y-6">
+          {/* Basic Information */}
+          <SectionCard id="basics" title="Basic Information" description="Title, statement, and classification.">
+            <div className="space-y-5">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">Title</label>
                 <input
-                  {...register(`visibleTestCases.${index}.input`)}
-                  placeholder="Input"
-                  className="input input-bordered w-full"
+                  {...register("title")}
+                  placeholder="e.g. Two Sum"
+                  className={`w-full rounded-lg border bg-base-100 px-3 py-2 text-sm outline-none transition-colors focus:border-primary ${
+                    errors.title ? "border-rose-400" : "border-base-300"
+                  }`}
                 />
+                <FieldError message={errors.title?.message} />
+              </div>
 
-                <input
-                  {...register(`visibleTestCases.${index}.output`)}
-                  placeholder="Output"
-                  className="input input-bordered w-full"
-                />
-
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">Description</label>
                 <textarea
-                  {...register(`visibleTestCases.${index}.explanation`)}
-                  placeholder="Explanation"
-                  className="textarea textarea-bordered w-full"
+                  {...register("description")}
+                  placeholder="Explain the problem statement, constraints, and examples."
+                  rows={6}
+                  className={`w-full rounded-lg border bg-base-100 px-3 py-2 text-sm outline-none transition-colors focus:border-primary ${
+                    errors.description ? "border-rose-400" : "border-base-300"
+                  }`}
                 />
+                <FieldError message={errors.description?.message} />
               </div>
-            ))}
-          </div>
 
-          {/* Hidden Test Cases */}
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="font-medium">Hidden Test Cases</h3>
-              <button
-                type="button"
-                onClick={() => appendHidden({ input: "", output: "" })}
-                className="btn btn-sm btn-primary"
-              >
-                Add Hidden Case
-              </button>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium">Difficulty</label>
+                  <div className="flex gap-2">
+                    {["easy", "medium", "hard"].map((d) => (
+                      <label
+                        key={d}
+                        className={`flex-1 cursor-pointer rounded-lg border px-3 py-2 text-center text-sm font-medium capitalize transition-colors ${
+                          difficulty === d
+                            ? DIFFICULTY_STYLES[d]
+                            : "border-base-300 text-base-content/60 hover:bg-base-200/60"
+                        }`}
+                      >
+                        <input type="radio" value={d} {...register("difficulty")} className="hidden" />
+                        {d}
+                      </label>
+                    ))}
+                  </div>
+                  <FieldError message={errors.difficulty?.message} />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium">Tag</label>
+                  <select
+                    {...register("tags")}
+                    className={`w-full rounded-lg border bg-base-100 px-3 py-2 text-sm outline-none transition-colors focus:border-primary ${
+                      errors.tags ? "border-rose-400" : "border-base-300"
+                    }`}
+                  >
+                    {Object.entries(TAG_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <FieldError message={errors.tags?.message} />
+                </div>
+              </div>
             </div>
+          </SectionCard>
 
-            {hiddenFields.map((field, index) => (
-              <div key={field.id} className="border p-4 rounded-lg space-y-2">
-                <div className="flex justify-end">
+          {/* Test Cases */}
+          <SectionCard
+            id="tests"
+            title="Test Cases"
+            description="Visible cases show in the problem statement; hidden cases are used for grading."
+          >
+            <div className="space-y-8">
+              {/* Visible */}
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold">Visible Test Cases</h3>
+                    <CountPill count={visibleFields.length} label="cases" />
+                  </div>
                   <button
                     type="button"
-                    onClick={() => removeHidden(index)}
-                    className="btn btn-xs btn-error"
+                    onClick={() => appendVisible({ input: "", output: "", explanation: "" })}
+                    className="rounded-lg border border-base-300 px-3 py-1.5 text-xs font-semibold hover:bg-base-200/60"
                   >
-                    Remove
+                    + Add case
                   </button>
                 </div>
 
-                <input
-                  {...register(`hiddenTestCases.${index}.input`)}
-                  placeholder="Input"
-                  className="input input-bordered w-full"
-                />
+                {errors.visibleTestCases?.root && (
+                  <FieldError message={errors.visibleTestCases.root.message} />
+                )}
+                {errors.visibleTestCases?.message && (
+                  <FieldError message={errors.visibleTestCases.message} />
+                )}
 
-                <input
-                  {...register(`hiddenTestCases.${index}.output`)}
-                  placeholder="Output"
-                  className="input input-bordered w-full"
-                />
+                {visibleFields.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/50">
+                    No visible cases yet. Add at least one so solvers can see an example.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {visibleFields.map((field, index) => (
+                      <div key={field.id} className="rounded-lg border border-base-300 bg-base-100 p-4">
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="text-xs font-semibold text-base-content/50">
+                            Case {index + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeVisible(index)}
+                            className="text-xs font-medium text-rose-600 hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div>
+                            <input
+                              {...register(`visibleTestCases.${index}.input`)}
+                              placeholder="Input"
+                              className="w-full rounded-md border border-base-300 bg-base-100 px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+                            />
+                            <FieldError message={errors.visibleTestCases?.[index]?.input?.message} />
+                          </div>
+                          <div>
+                            <input
+                              {...register(`visibleTestCases.${index}.output`)}
+                              placeholder="Output"
+                              className="w-full rounded-md border border-base-300 bg-base-100 px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+                            />
+                            <FieldError message={errors.visibleTestCases?.[index]?.output?.message} />
+                          </div>
+                        </div>
+                        <div className="mt-3">
+                          <textarea
+                            {...register(`visibleTestCases.${index}.explanation`)}
+                            placeholder="Explanation shown to solvers"
+                            rows={2}
+                            className="w-full rounded-md border border-base-300 bg-base-100 px-3 py-2 text-sm outline-none focus:border-primary"
+                          />
+                          <FieldError message={errors.visibleTestCases?.[index]?.explanation?.message} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-        </div>
 
-        {/* Code Templates */}
-        <div className="card bg-base-100 shadow-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Code Templates</h2>
+              <div className="h-px bg-base-200" />
 
-          <div className="space-y-6">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="space-y-2">
-                <h3 className="font-medium">
-                  {index === 0 ? "C++" : index === 1 ? "Java" : "JavaScript"}
-                </h3>
+              {/* Hidden */}
+              <div>
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-semibold">Hidden Test Cases</h3>
+                    <CountPill count={hiddenFields.length} label="cases" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => appendHidden({ input: "", output: "" })}
+                    className="rounded-lg border border-base-300 px-3 py-1.5 text-xs font-semibold hover:bg-base-200/60"
+                  >
+                    + Add case
+                  </button>
+                </div>
 
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Initial Code</span>
-                  </label>
-                  <pre className="bg-base-300 p-4 rounded-lg">
+                {errors.hiddenTestCases?.message && (
+                  <FieldError message={errors.hiddenTestCases.message} />
+                )}
+
+                {hiddenFields.length === 0 ? (
+                  <div className="rounded-lg border border-dashed border-base-300 px-4 py-6 text-center text-sm text-base-content/50">
+                    No hidden cases yet. These power grading and stay out of the statement.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {hiddenFields.map((field, index) => (
+                      <div
+                        key={field.id}
+                        className="flex flex-col gap-2 rounded-lg border border-base-300 bg-base-100 p-3 sm:flex-row sm:items-center"
+                      >
+                        <span className="text-xs font-semibold text-base-content/40 sm:w-14">
+                          #{index + 1}
+                        </span>
+                        <div className="flex-1">
+                          <input
+                            {...register(`hiddenTestCases.${index}.input`)}
+                            placeholder="Input"
+                            className="w-full rounded-md border border-base-300 bg-base-100 px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+                          />
+                          <FieldError message={errors.hiddenTestCases?.[index]?.input?.message} />
+                        </div>
+                        <div className="flex-1">
+                          <input
+                            {...register(`hiddenTestCases.${index}.output`)}
+                            placeholder="Output"
+                            className="w-full rounded-md border border-base-300 bg-base-100 px-3 py-2 font-mono text-sm outline-none focus:border-primary"
+                          />
+                          <FieldError message={errors.hiddenTestCases?.[index]?.output?.message} />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeHidden(index)}
+                          className="text-xs font-medium text-rose-600 hover:underline sm:px-2"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </SectionCard>
+
+          {/* Code Templates */}
+          <SectionCard
+            id="code"
+            title="Code Templates"
+            description="Starter code and the reference solution for each language."
+          >
+            <div>
+              <div className="mb-4 inline-flex rounded-lg border border-base-300 bg-base-200/40 p-1">
+                {LANGUAGES.map((lang, index) => {
+                  const hasError = errors.startCode?.[index] || errors.referenceSolution?.[index];
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => setActiveLang(index)}
+                      className={`relative rounded-md px-4 py-1.5 text-sm font-medium transition-colors ${
+                        activeLang === index
+                          ? "bg-base-100 shadow-sm"
+                          : "text-base-content/60 hover:text-base-content"
+                      }`}
+                    >
+                      {lang}
+                      {hasError && (
+                        <span className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-rose-500" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {LANGUAGES.map((lang, index) => (
+                <div key={lang} className={activeLang === index ? "space-y-4" : "hidden"}>
+                  <input type="hidden" value={lang} {...register(`startCode.${index}.language`)} />
+                  <input type="hidden" value={lang} {...register(`referenceSolution.${index}.language`)} />
+
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium">Initial Code</label>
                     <textarea
                       {...register(`startCode.${index}.initialCode`)}
-                      className="w-full bg-transparent font-mono"
-                      rows={6}
+                      spellCheck={false}
+                      rows={8}
+                      placeholder={`// ${lang} starter code shown to solvers`}
+                      className={`w-full rounded-lg border bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100 outline-none focus:border-primary ${
+                        errors.startCode?.[index]?.initialCode ? "border-rose-400" : "border-base-300"
+                      }`}
                     />
-                  </pre>
-                </div>
+                    <FieldError message={errors.startCode?.[index]?.initialCode?.message} />
+                  </div>
 
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text">Reference Solution</span>
-                  </label>
-                  <pre className="bg-base-300 p-4 rounded-lg">
+                  <div>
+                    <label className="mb-1.5 block text-sm font-medium">Reference Solution</label>
                     <textarea
                       {...register(`referenceSolution.${index}.completeCode`)}
-                      className="w-full bg-transparent font-mono"
-                      rows={6}
+                      spellCheck={false}
+                      rows={10}
+                      placeholder={`// Complete, correct ${lang} solution`}
+                      className={`w-full rounded-lg border bg-neutral-900 px-4 py-3 font-mono text-sm text-neutral-100 outline-none focus:border-primary ${
+                        errors.referenceSolution?.[index]?.completeCode ? "border-rose-400" : "border-base-300"
+                      }`}
                     />
-                  </pre>
+                    <FieldError message={errors.referenceSolution?.[index]?.completeCode?.message} />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
+          </SectionCard>
+        </div>
+      </form>
+
+      {/* Sticky action bar */}
+      <div className="sticky bottom-0 z-20 border-t border-base-300 bg-base-100/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <p className="text-xs text-base-content/50">
+            {Object.keys(errors).length > 0
+              ? "Fix the highlighted fields before creating this problem."
+              : "All set. Review, then create the problem."}
+          </p>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="rounded-lg border border-base-300 px-4 py-2 text-sm font-semibold hover:bg-base-200/60"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="create-problem-form"
+              disabled={isSubmitting}
+              className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-content transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
+              {isSubmitting ? "Creating…" : "Create Problem"}
+            </button>
           </div>
         </div>
-
-        <button type="submit" className="btn btn-primary w-full">
-          Create Problem
-        </button>
-      </form>
+      </div>
     </div>
   );
 }
 
-export default AdminPanel;
+export default AdminCreate;

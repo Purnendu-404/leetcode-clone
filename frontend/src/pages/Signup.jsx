@@ -49,7 +49,7 @@ function Signup() {
           <h2 className="card-title justify-center text-3xl">Leetcode</h2>
 
           <form onSubmit={handleSubmit(onSubmit)}>
-            <fieldset className="fieldset">
+            <fieldset className="fieldset mt-4">
               <label htmlFor="firstName" className="label">
                 First Name
               </label>
@@ -92,20 +92,20 @@ function Signup() {
 
               <div className="relative">
                 <input
+                  id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
-                  // Added pr-10 (padding-right) to make space for the button
                   className={`input input-bordered w-full pr-10 ${errors.password ? "input-error" : ""}`}
                   {...register("password")}
                 />
 
                 <button
                   type="button"
-                  className="absolute top-1/2 right-3 transform -translate-y-1/2 text-gray-500 hover:text-gray-700" // Added transform for better centering, styling
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/50 hover:text-base-content"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"} // Accessibility
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? <Eye /> : <EyeClosed />}
+                  {showPassword ? <Eye size={18} /> : <EyeClosed size={18} />}
                 </button>
               </div>
 
