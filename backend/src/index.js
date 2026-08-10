@@ -5,7 +5,8 @@ const authRouter = require('./routes/userAuth')
 const redisClient = require('./config/redis');
 const problemRouter = require("./routes/problemCreator");
 const submitRouter = require("./routes/submit");
-const cors = require('cors')
+const cors = require('cors');
+const aiRouter = require("./routes/aiChatting");
 
 const app = express()
 require("dotenv").config()
@@ -17,6 +18,7 @@ app.use(cors({origin: 'http://localhost:5173',credentials: true}))
 app.use('/users',authRouter) // Not app.post()
 app.use('/problems',problemRouter)
 app.use('/submissions', submitRouter)
+app.use('/ai',aiRouter);
 
 async function init() {
     try {
